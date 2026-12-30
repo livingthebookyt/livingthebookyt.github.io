@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بحث في الفيديوهات | Living the Book</title>
+<meta name="description" content="ابحث في كل فيديوهات عايشين الكتاب بالعنوان.">
+<link rel="canonical" href="https://livingthebookyt.github.io/videos/search/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#251f21">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<style>
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#faf6f1;color:#251f21;line-height:1.6}
+main{max-width:1080px;margin:0 auto;padding:36px 20px 64px}
+h1{font-size:1.8rem;margin:0 0 6px}
+p.tag{color:#585254;margin:0 0 6px}
+p.hint{color:#585254;font-size:.82rem;margin:0 0 18px}
+nav.crumbs{font-size:.85rem;color:#585254;margin:0 0 14px}
+nav.crumbs a{color:#585254}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px;align-items:center}
+.chip{display:inline-block;padding:6px 12px;border:1px solid #e0dcd6;border-radius:999px;background:#fff;color:#251f21;text-decoration:none;font-size:.85rem}
+.chip.on{background:#251f21;color:#fff;border-color:#251f21}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+a.vid,span.vid{display:block;background:#fff;border:1px solid #eae9ea;border-radius:10px;overflow:hidden;text-decoration:none;color:inherit}
+span.vid{opacity:.85}
+a.vid .thumb,span.vid .thumb{position:relative;display:block;background:#e9e5df;min-height:120px}
+a.vid img,span.vid img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#e9e5df}
+.dur{position:absolute;bottom:6px;left:6px;background:rgba(0,0,0,.78);color:#fff;font-size:.7rem;padding:1px 5px;border-radius:4px}
+.typ{position:absolute;top:6px;right:6px;background:#c00;color:#fff;font-size:.65rem;padding:1px 6px;border-radius:999px}
+.sch{position:absolute;top:6px;right:6px;background:#585254;color:#fff;font-size:.65rem;padding:1px 6px;border-radius:999px}
+a.vid .vt,span.vid .vt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding:9px 10px 2px;font-size:.9rem;font-weight:600;line-height:1.35}
+a.vid .vd,span.vid .vd{display:block;padding:0 10px 1px;font-size:.75rem;color:#585254}
+a.vid .vv,span.vid .vv{display:block;padding:0 10px 10px;font-size:.68rem;color:#8b847f}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center;margin:28px 0 0;font-size:.9rem}
+.pager a,.pager span{padding:7px 11px;border:1px solid #e0dcd6;border-radius:8px;text-decoration:none;color:#251f21;background:#fff}
+.pager .cur{background:#251f21;color:#fff;border-color:#251f21}
+.pager .off{color:#b9b3ae;background:transparent;border-color:transparent}
+footer{color:#585254;font-size:.85rem;margin-top:44px;border-top:1px solid #eae9ea;padding-top:16px}
+input#q{width:100%;padding:12px 14px;font-size:1rem;border:1px solid #e0dcd6;border-radius:10px;background:#fff;font-family:inherit}
+@media (max-width:560px){main{padding:24px 14px 48px}h1{font-size:1.45rem}
+.grid{grid-template-columns:repeat(2,1fr);gap:10px}
+a.vid .vt,span.vid .vt{font-size:.78rem;padding:7px 8px 1px}
+a.vid .vd,span.vid .vd{font-size:.68rem;padding:0 8px 1px}
+a.vid .vv,span.vid .vv{font-size:.64rem;padding:0 8px 8px}
+.chip{padding:5px 10px;font-size:.78rem}}
+</style>
+</head>
+<body>
+<main>
+<nav class="crumbs"><a href="/videos/">أرشيف الفيديو</a> / بحث</nav>
+<h1>بحث في الفيديوهات</h1>
+<input id="q" type="search" placeholder="اكتب كلمة من العنوان…" autocomplete="off">
+<p class="hint" id="hint">النتائج تظهر أثناء الكتابة.</p>
+<div class="grid" id="res"></div>
+<script>
+let IDX=[];
+const res=document.getElementById('res'),q=document.getElementById('q'),hint=document.getElementById('hint');
+fetch('/videos/search-index.json').then(r=>r.json()).then(d=>{IDX=d.v;hint.textContent=IDX.length+' فيديو في الفهرس'});
+function card(v){const t=v.t.replace(/</g,'&lt;');
+ const img=`<span class="thumb"><img loading="lazy" src="https://i.ytimg.com/vi/${v.i}/hqdefault.jpg" alt="">`+(v.y==='short'?'<span class="typ">شورت</span>':'')+'</span>';
+ if(v.s) return `<span class="vid">${img}<span class="vt">${t}</span><span class="vd">${v.d}</span><span class="vv">لسه ما نزلش</span></span>`;
+ return `<a class="vid" href="https://www.youtube.com/watch?v=${v.i}">${img}<span class="vt">${t}</span><span class="vd">${v.d}</span></a>`}
+q.addEventListener('input',()=>{const s=q.value.trim().toLowerCase();
+ if(s.length<2){res.innerHTML='';hint.textContent=IDX.length+' فيديو في الفهرس';return}
+ const hits=IDX.filter(v=>v.t.toLowerCase().includes(s)).slice(0,60);
+ res.innerHTML=hits.map(card).join('');hint.textContent=hits.length+' نتيجة'});
+</script>
+<footer>Living the Book · عايشين الكتاب — <a href="/">الرئيسية</a> · <a href="/blog/">المدونة</a> · <a href="/videos/">أرشيف الفيديو</a></footer>
+</main>
+</body>
+</html>
